@@ -446,12 +446,24 @@ def telegram_mesaj(metin):
 def youtube_yukle(mp4, s):
     if not (YT_CID and YT_SECRET and YT_REFRESH):
         return None
+    if (ENV("YT_YUKLE") or "").lower() not in ("evet", "1", "true"):
+        log("YouTube yüklemesi kapalı (YT_YUKLE=evet değil); video sadece Telegram'a gidiyor")
+        return None
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
     kimlik = Credentials(None, refresh_token=YT_REFRESH, client_id=YT_CID, client_secret=YT_SECRET,
                          token_uri="https://oauth2.googleapis.com/token")
     yt = build("youtube", "v3", credentials=kimlik, cache_discovery=False)
+    # Kanal kilidi: yanlış kanala yüklemeyi engelle
+    beklenen = (ENV("YT_KANAL_ADI") or "Curiosity Machine").strip().lower()
+    try:
+        kanallar = yt.channels().list(part="snippet", mine=True).execute().get("items", [])
+        adlar = [k["snippet"]["title"] for k in kanallar]
+    except Exception as e:
+        raise RuntimeError(f"Kanal doğrulanamadı, yükleme yapılmadı: {str(e)[:200]}")
+    if not any(a_.strip().lower() == beklenen for a_ in adlar):
+        raise RuntimeError(f"Yanlış kanal: {adlar}. Beklenen '{beklenen}'. Yükleme yapılmadı.")
     durum = {"privacyStatus": YT_GIZLILIK, "selfDeclaredMadeForKids": False,
              "containsSyntheticMedia": True}
     if YT_GIZLILIK == "private" and YT_GECIKME_SAAT > 0:

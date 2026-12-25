@@ -43,6 +43,8 @@ jobs:
           SES: ${{ vars.SES }}
           GORSEL_STILI: ${{ vars.GORSEL_STILI }}
           YT_GECIKME_SAAT: ${{ vars.YT_GECIKME_SAAT }}
+          YT_YUKLE: ${{ vars.YT_YUKLE }}
+          YT_KANAL_ADI: ${{ vars.YT_KANAL_ADI }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
