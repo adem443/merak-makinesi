@@ -446,8 +446,9 @@ def telegram_mesaj(metin):
 def youtube_yukle(mp4, s):
     if not (YT_CID and YT_SECRET and YT_REFRESH):
         return None
-    if (ENV("YT_YUKLE") or "").lower() not in ("evet", "1", "true"):
-        log("YouTube yüklemesi kapalı (YT_YUKLE=evet değil); video sadece Telegram'a gidiyor")
+    _yy = (ENV("YT_YUKLE") or "").strip().strip('"\'').lower()
+    if _yy not in ("evet", "1", "true", "yes", "açık", "acik"):
+        log(f"YouTube yüklemesi kapalı (YT_YUKLE görülen değer: {_yy!r}); video sadece Telegram'a gidiyor")
         return None
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
@@ -549,7 +550,7 @@ def youtube_kontrol():
     durum = "✅ Doğru kanal" if ad.strip().lower() == beklenen else f"⚠️ Beklenen '{beklenen}' değil"
     log(f"YouTube testi: {ad} ({abone} abone) {durum}")
     telegram_mesaj(f"🔑 YouTube bağlantı testi\nKanal: {ad} ({abone} abone)\n{durum}\n"
-                   f"Otomatik yükleme: {'AÇIK' if (ENV('YT_YUKLE') or '').lower() in ('evet', '1', 'true') else 'KAPALI (denetim bekleniyor)'}")
+                   f"Otomatik yükleme: {'AÇIK' if (ENV('YT_YUKLE') or '').strip().strip(chr(34)+chr(39)).lower() in ('evet', '1', 'true', 'yes', 'açık', 'acik') else 'KAPALI (denetim bekleniyor)'}")
 
 
 if __name__ == "__main__":
