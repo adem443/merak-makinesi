@@ -2,8 +2,8 @@ name: Merak Makinesi - Short uret
 
 on:
   schedule:
-    # Her 2 saatte bir (günde 12 video). Seyreltmek için: "17 */4 * * *" = 4 saatte bir.
-    - cron: "17 */2 * * *"
+    # Her 4 saatte bir (günde 6 video). Sıklaştırmak için: "17 */2 * * *" = 2 saatte bir.
+    - cron: "17 */4 * * *"
   workflow_dispatch:          # Telefondan "Run workflow" ile elle çalıştırma
     inputs:
       konu:
