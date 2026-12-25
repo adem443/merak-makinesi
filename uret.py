@@ -32,7 +32,7 @@ CF_ID, CF_TOKEN = ENV("CF_ACCOUNT_ID"), ENV("CF_API_TOKEN")
 TG_TOKEN, TG_CHAT = ENV("TELEGRAM_BOT_TOKEN"), ENV("TELEGRAM_CHAT_ID")
 YT_CID, YT_SECRET, YT_REFRESH = ENV("YT_CLIENT_ID"), ENV("YT_CLIENT_SECRET"), ENV("YT_REFRESH_TOKEN")
 YT_GIZLILIK = ENV("YT_GIZLILIK", "private")    # private + yayin saati = zamanlanmış
-YT_GECIKME_SAAT = float(ENV("YT_GECIKME_SAAT", "4"))  # onay için bekleme süresi
+YT_GECIKME_SAAT = float(ENV("YT_GECIKME_SAAT") or "2")  # yayına kadar inceleme süresi (saat)
 ELLE_KONU = (ENV("KONU") or "").strip()
 GORSEL_STILI = ENV("GORSEL_STILI") or (
     "3D animated movie still, Pixar style, soft cinematic lighting, vibrant colors, "
@@ -455,8 +455,11 @@ def youtube_yukle(mp4, s):
     durum = {"privacyStatus": YT_GIZLILIK, "selfDeclaredMadeForKids": False,
              "containsSyntheticMedia": True}
     if YT_GIZLILIK == "private" and YT_GECIKME_SAAT > 0:
-        yayin = datetime.now(timezone.utc) + timedelta(hours=YT_GECIKME_SAAT)
-        durum["publishAt"] = yayin.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        # Planlama: bir sonraki tam saate yuvarla + inceleme süresi → videolar düzenli aralıkla yayınlanır
+        simdi = datetime.now(timezone.utc)
+        tam = simdi.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+        yayin = tam + timedelta(hours=YT_GECIKME_SAAT)
+        durum["publishAt"] = yayin.isoformat().replace("+00:00", "Z")
     govde = {"snippet": {"title": (s["baslik"] + " #shorts")[:100],
                          "description": s["aciklama"] + "\n\n#shorts",
                          "tags": s.get("etiketler", [])[:15], "categoryId": "27",
@@ -492,8 +495,11 @@ def main():
         sonuc = youtube_yukle(mp4, s)
         if sonuc:
             vid, ne_zaman = sonuc
-            not_ = (f"✅ YouTube'a yüklendi: https://youtu.be/{vid}\n"
-                    f"⏰ Yayın: {ne_zaman or 'hemen'} (UTC). Beğenmezsen YouTube Studio'dan sil.")
+            tr = "hemen"
+            if ne_zaman:
+                tr = (datetime.fromisoformat(ne_zaman.replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%d.%m %H:%M")
+            not_ = (f"✅ YouTube'a yüklendi ve planlandı: https://youtu.be/{vid}\n"
+                    f"⏰ Yayın: {tr} (Türkiye saati). Beğenmezsen o saate kadar YouTube Studio'dan sil.")
     except Exception as e:
         not_ = f"⚠️ YouTube yüklemesi başarısız: {e}"
         log(not_)

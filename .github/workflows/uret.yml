@@ -2,9 +2,8 @@ name: Merak Makinesi - Short uret
 
 on:
   schedule:
-    # Her gün 13:30 ve 16:30 Türkiye saati (UTC+3). İstersen bir satırı sil = günde 1 video.
-    - cron: "30 10 * * *"
-    - cron: "30 13 * * *"
+    # Her 2 saatte bir (günde 12 video). Seyreltmek için: "17 */4 * * *" = 4 saatte bir.
+    - cron: "17 */2 * * *"
   workflow_dispatch:          # Telefondan "Run workflow" ile elle çalıştırma
     inputs:
       konu:
@@ -43,6 +42,7 @@ jobs:
           DIL: ${{ vars.DIL }}
           SES: ${{ vars.SES }}
           GORSEL_STILI: ${{ vars.GORSEL_STILI }}
+          YT_GECIKME_SAAT: ${{ vars.YT_GECIKME_SAAT }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
