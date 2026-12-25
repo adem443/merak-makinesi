@@ -482,6 +482,11 @@ def youtube_yukle(mp4, s):
     yanit = None
     while yanit is None:
         _, yanit = istek.next_chunk()
+    try:   # yükleme sonrası durum: gizli/planlı mı, işleniyor mu
+        st = yt.videos().list(part="status", id=yanit["id"]).execute()["items"][0]["status"]
+        log(f"YouTube durumu: {st.get('privacyStatus')} | yayın: {st.get('publishAt')} | yükleme: {st.get('uploadStatus')}")
+    except Exception as e:
+        log("YouTube durumu okunamadı:", str(e)[:120])
     return yanit["id"], durum.get("publishAt")
 
 
