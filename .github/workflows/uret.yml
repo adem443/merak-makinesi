@@ -10,6 +10,10 @@ on:
         description: "İstersen kendi konunu yaz (boş = listeden sıradaki)"
         required: false
         default: ""
+      mod:
+        description: "Boş = video üret. youtube_test = sadece YouTube bağlantısını dene"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -39,6 +43,7 @@ jobs:
       - name: Short uret
         env:
           KONU: ${{ github.event.inputs.konu }}
+          MOD: ${{ github.event.inputs.mod }}
           DIL: ${{ vars.DIL }}
           SES: ${{ vars.SES }}
           GORSEL_STILI: ${{ vars.GORSEL_STILI }}

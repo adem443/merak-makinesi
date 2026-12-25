@@ -524,7 +524,33 @@ def main():
         (KOK / "kullanilan.json").write_text(json.dumps(kullanilan, ensure_ascii=False, indent=1), "utf-8")
 
 
+def youtube_kontrol():
+    """Sadece bağlantı testi: kanal adını okur, video yüklemez."""
+    from google.oauth2.credentials import Credentials
+    from googleapiclient.discovery import build
+    if not (YT_CID and YT_SECRET and YT_REFRESH):
+        telegram_mesaj("❌ YouTube testi: YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN eksik.")
+        return
+    kimlik = Credentials(None, refresh_token=YT_REFRESH, client_id=YT_CID, client_secret=YT_SECRET,
+                         token_uri="https://oauth2.googleapis.com/token")
+    yt = build("youtube", "v3", credentials=kimlik, cache_discovery=False)
+    k = yt.channels().list(part="snippet,statistics", mine=True).execute().get("items", [])
+    if not k:
+        telegram_mesaj("⚠️ YouTube testi: Bağlantı çalıştı ama bu izne bağlı kanal bulunamadı.")
+        return
+    ad = k[0]["snippet"]["title"]
+    abone = k[0].get("statistics", {}).get("subscriberCount", "?")
+    beklenen = (ENV("YT_KANAL_ADI") or "Curiosity Machine").strip().lower()
+    durum = "✅ Doğru kanal" if ad.strip().lower() == beklenen else f"⚠️ Beklenen '{beklenen}' değil"
+    log(f"YouTube testi: {ad} ({abone} abone) {durum}")
+    telegram_mesaj(f"🔑 YouTube bağlantı testi\nKanal: {ad} ({abone} abone)\n{durum}\n"
+                   f"Otomatik yükleme: {'AÇIK' if (ENV('YT_YUKLE') or '').lower() in ('evet', '1', 'true') else 'KAPALI (denetim bekleniyor)'}")
+
+
 if __name__ == "__main__":
+    if (ENV("MOD") or "") == "youtube_test":
+        youtube_kontrol()
+        sys.exit(0)
     try:
         main()
     except Exception as e:
